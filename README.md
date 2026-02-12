@@ -152,6 +152,18 @@ Dashboard API/UI:
 - API services: `http://localhost:5050/api/services`
 - API results: `http://localhost:5050/api/results`
 - API logs example: `http://localhost:5050/api/services/spark-master/logs?tail=120`
+- API trending products: `http://localhost:5050/api/trending?top_n=10&window_minutes=60`
+- API user journey: `http://localhost:5050/api/users/u_00001/journey?limit=20`
+- API recommendations: `http://localhost:5050/api/recommendations/u_00001?top_n=10`
+- API model comparison: `http://localhost:5050/api/recommendations/u_00001/compare?top_n=10`
+- API recommendation explainability: `http://localhost:5050/api/recommendations/u_00001/explain?top_n=10`
+- API pipeline alerts: `http://localhost:5050/api/alerts/pipeline?stale_minutes=10`
+- API data quality: `http://localhost:5050/api/data-quality`
+- API latency metrics: `http://localhost:5050/api/latency`
+- API scenarios catalog: `http://localhost:5050/api/scenarios`
+- API scenario injector (POST): `POST http://localhost:5050/api/scenarios/inject`
+- API snapshot export (POST): `POST http://localhost:5050/api/snapshot`
+- API snapshot list: `http://localhost:5050/api/snapshot/list`
 
 ## 6) Useful UIs
 
@@ -170,6 +182,10 @@ Dashboard API/UI:
 - **Recommendation strategy**:
   - CF captures user-item affinity patterns from implicit interactions.
   - Graph recommender propagates preferences over user similarity links.
+- **Dashboard value**:
+  - Central place for service health, logs, and HDFS output evidence.
+  - Live recommendation analysis (trending, journey, compare, explainability).
+  - Demo controls (scenario injection and snapshot export).
 
 Presentation/report template:
 

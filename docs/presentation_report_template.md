@@ -78,13 +78,13 @@ Add architecture diagram screenshot here (`Kafka -> Flume -> HDFS -> Spark -> Da
 
 ### 7.1 Pipeline Output Evidence
 
-| Artifact | Path | Result/Count | Evidence |
-|---|---|---|---|
-| Raw events | `/data/raw/events` | `<value>` | `<screenshot/log>` |
-| Curated events | `/data/curated/events` | `<value>` | `<screenshot/log>` |
-| Real-time counts | `/data/analytics/realtime_event_counts` | `<value>` | `<screenshot/log>` |
-| CF recommendations | `/data/recommendations/cf` | `<value>` | `<screenshot/log>` |
-| Graph recommendations | `/data/recommendations/graph` | `<value>` | `<screenshot/log>` |
+| Artifact              | Path                                    | Result/Count | Evidence           |
+| --------------------- | --------------------------------------- | ------------ | ------------------ |
+| Raw events            | `/data/raw/events`                      | `<value>`    | `<screenshot/log>` |
+| Curated events        | `/data/curated/events`                  | `<value>`    | `<screenshot/log>` |
+| Real-time counts      | `/data/analytics/realtime_event_counts` | `<value>`    | `<screenshot/log>` |
+| CF recommendations    | `/data/recommendations/cf`              | `<value>`    | `<screenshot/log>` |
+| Graph recommendations | `/data/recommendations/graph`           | `<value>`    | `<screenshot/log>` |
 
 ### 7.2 Recommendation Quality Snapshot
 
