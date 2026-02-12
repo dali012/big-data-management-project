@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UserEvent",
+  "type": "object",
+  "properties": {
+    "event_id": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "user_id": { "type": "string" },
+    "session_id": { "type": "string" },
+    "event_type": {
+      "type": "string",
+      "enum": ["page_view", "click", "product_view", "add_to_cart", "purchase"]
+    },
+    "product_id": { "type": "string" },
+    "category": { "type": "string" },
+    "device_type": { "type": "string" },
+    "price": { "type": "number" },
+    "referrer": { "type": "string" }
+  },
+  "required": [
+    "event_id",
+    "timestamp",
+    "user_id",
+    "session_id",
+    "event_type",
+    "product_id"
+  ]
+}

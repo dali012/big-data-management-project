@@ -1,0 +1,160 @@
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.3
+    hostname: zookeeper
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.3
+    hostname: kafka
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    hostname: namenode
+    container_name: namenode
+    env_file:
+      - ./hadoop/hadoop.env
+    environment:
+      CLUSTER_NAME: recommendation-lab
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    volumes:
+      - namenode:/hadoop/dfs/name
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    hostname: datanode
+    container_name: datanode
+    env_file:
+      - ./hadoop/hadoop.env
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+    depends_on:
+      - namenode
+    ports:
+      - "9864:9864"
+    volumes:
+      - datanode:/hadoop/dfs/data
+
+  spark-master:
+    image: apache/spark:3.5.1
+    hostname: spark-master
+    container_name: spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - spark-master
+      - --port
+      - "7077"
+      - --webui-port
+      - "8080"
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+    volumes:
+      - ./spark/jobs:/opt/spark/jobs
+      - ./spark/submit_streaming.sh:/opt/spark/submit_streaming.sh
+      - ./spark/submit_batch.sh:/opt/spark/submit_batch.sh
+
+  spark-worker:
+    image: apache/spark:3.5.1
+    hostname: spark-worker
+    container_name: spark-worker
+    depends_on:
+      - spark-master
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - --webui-port
+      - "8081"
+      - --cores
+      - "2"
+      - --memory
+      - 2G
+      - spark://spark-master:7077
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./spark/jobs:/opt/spark/jobs
+
+  flume:
+    build:
+      context: ./flume
+      dockerfile: Dockerfile
+    hostname: flume
+    container_name: flume
+    depends_on:
+      - kafka
+      - namenode
+    environment:
+      FLUME_AGENT_NAME: agent1
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TOPIC: user_events
+      HDFS_URI: hdfs://namenode:9000
+      FLUME_JAVA_OPTS: "-Xms256m -Xmx1024m"
+      JAVA_OPTS: "-Xms256m -Xmx1024m"
+    restart: unless-stopped
+
+  synthetic-web:
+    build:
+      context: ./synthetic-app
+      dockerfile: Dockerfile
+    hostname: synthetic-web
+    container_name: synthetic-web
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TOPIC: user_events
+      AUTO_GENERATE: "true"
+      EVENT_RATE_PER_SEC: 25
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./dashboard-app
+      dockerfile: Dockerfile
+    hostname: dashboard
+    container_name: dashboard
+    depends_on:
+      - namenode
+      - spark-master
+      - kafka
+      - flume
+      - synthetic-web
+    environment:
+      HDFS_WEB_URL: http://namenode:9870
+      DEFAULT_LOG_TAIL: 120
+      SERVICE_CONTAINERS: zookeeper,kafka,namenode,datanode,spark-master,spark-worker,flume,synthetic-web,dashboard
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "5050:5050"
+    restart: unless-stopped
+
+volumes:
+  namenode:
+  datanode:

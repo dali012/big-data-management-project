@@ -1,0 +1,29 @@
+${FLUME_AGENT_NAME}.sources = kafka_source
+${FLUME_AGENT_NAME}.channels = mem_channel
+${FLUME_AGENT_NAME}.sinks = hdfs_sink
+
+${FLUME_AGENT_NAME}.sources.kafka_source.type = org.apache.flume.source.kafka.KafkaSource
+${FLUME_AGENT_NAME}.sources.kafka_source.kafka.bootstrap.servers = ${KAFKA_BOOTSTRAP_SERVERS}
+${FLUME_AGENT_NAME}.sources.kafka_source.kafka.topics = ${KAFKA_TOPIC}
+${FLUME_AGENT_NAME}.sources.kafka_source.kafka.consumer.group.id = flume-hdfs-consumer
+${FLUME_AGENT_NAME}.sources.kafka_source.batchSize = 500
+${FLUME_AGENT_NAME}.sources.kafka_source.batchDurationMillis = 2000
+
+${FLUME_AGENT_NAME}.channels.mem_channel.type = memory
+${FLUME_AGENT_NAME}.channels.mem_channel.capacity = 20000
+${FLUME_AGENT_NAME}.channels.mem_channel.transactionCapacity = 2000
+
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.type = hdfs
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.path = ${HDFS_URI}/data/raw/events/%Y/%m/%d/%H
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.filePrefix = user-events-
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.fileSuffix = .log
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.fileType = DataStream
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.writeFormat = Text
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.batchSize = 1000
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.rollInterval = 30
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.rollSize = 67108864
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.rollCount = 0
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.hdfs.useLocalTimeStamp = true
+
+${FLUME_AGENT_NAME}.sources.kafka_source.channels = mem_channel
+${FLUME_AGENT_NAME}.sinks.hdfs_sink.channel = mem_channel
